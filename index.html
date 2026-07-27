@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathKids - Aprenda Matemática Brincando!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f3e8ff;
+      user-select: none;
+    }
+    h1, h2, h3, .font-fun {
+      font-family: 'Fredoka', cursive;
+    }
+    .btn-bounce {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.95) translateY(4px);
+      box-shadow: none !important;
+    }
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 overflow-x-hidden">
+
+  <!-- Header Top Bar -->
+  <header class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-40 px-4 py-3 border-b-4 border-yellow-400">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <!-- Logo / Perfil -->
+      <div class="flex items-center gap-3">
+        <button onclick="openAvatarModal()" class="relative group cursor-pointer">
+          <div id="user-avatar-display" class="w-12 h-12 rounded-full bg-yellow-300 border-4 border-yellow-500 flex items-center justify-center text-2xl shadow-inner floating">
+            🐱
+          </div>
+          <span class="absolute -bottom-1 -right-1 bg-blue-500 text-white rounded-full p-1 text-xs">
+            <i data-lucide="pencil" class="w-3 h-3"></i>
+          </span>
+        </button>
+        <div>
+          <h2 id="user-name-display" class="font-fun text-xl text-purple-700 font-bold leading-tight">Jogador</h2>
+          <span id="user-level-tag" class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">Nível 1 - Aprendiz</span>
+        </div>
+      </div>
+
+      <!-- Stats Bar (Moedas & Estrelas) -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-1.5 bg-yellow-100 border-2 border-yellow-400 px-3 py-1 rounded-full shadow-sm">
+          <span class="text-xl">🪙</span>
+          <span id="coins-display" class="font-bold text-amber-700 text-lg">20</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-indigo-100 border-2 border-indigo-400 px-3 py-1 rounded-full shadow-sm">
+          <span class="text-xl">⭐</span>
+          <span id="stars-display" class="font-bold text-indigo-700 text-lg">5</span>
+        </div>
+        <button onclick="showScreen('parents')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl border-2 border-slate-300" title="Área dos Pais">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Screen Container -->
+  <main class="max-w-4xl w-full mx-auto p-4 flex-grow flex flex-col justify-center">
+
+    <!-- TELA INICIAL -->
+    <section id="screen-home" class="space-y-6 text-center py-6">
+      <div class="space-y-2">
+        <h1 class="font-fun text-5xl md:text-6xl font-bold text-purple-600 drop-shadow-md tracking-wide">
+          Math<span class="text-yellow-500">Kids</span> 🧩
+        </h1>
+        <p class="text-lg text-slate-600 font-semibold">Aprenda matemática jogando e se divertindo!</p>
+      </div>
+
+      <!-- Avatar Ilustrativo -->
+      <div class="flex justify-center my-4">
+        <div class="relative">
+          <div class="w-36 h-36 bg-gradient-to-tr from-yellow-300 to-pink-400 rounded-full flex items-center justify-center text-7xl shadow-xl border-4 border-white floating">
+            🦊
+          </div>
+          <div class="absolute -bottom-2 -right-2 bg-green-500 text-white font-bold px-3 py-1 rounded-full text-xs shadow-md border-2 border-white">
+            Pronto pra jogar!
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Principal -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-md mx-auto">
+        <button onclick="showScreen('game-select')" class="btn-bounce bg-green-500 hover:bg-green-600 text-white p-5 rounded-2xl shadow-[0_6px_0_#15803d] font-fun text-2xl flex items-center justify-center gap-3 border-2 border-green-300">
+          <i data-lucide="play-circle" class="w-8 h-8"></i> JOGAR
+        </button>
+        <button onclick="showScreen('learn')" class="btn-bounce bg-blue-500 hover:bg-blue-600 text-white p-5 rounded-2xl shadow-[0_6px_0_#1d4ed8] font-fun text-2xl flex items-center justify-center gap-3 border-2 border-blue-300">
+          <i data-lucide="book-open" class="w-8 h-8"></i> APRENDER
+        </button>
+        <button onclick="showScreen('achievements')" class="btn-bounce bg-yellow-500 hover:bg-yellow-600 text-white p-4 rounded-2xl shadow-[0_6px_0_#b45309] font-fun text-xl flex items-center justify-center gap-3 border-2 border-yellow-200">
+          <i data-lucide="trophy" class="w-6 h-6"></i> CONQUISTAS
+        </button>
+        <button onclick="showDailyChallenge()" class="btn-bounce bg-purple-500 hover:bg-purple-600 text-white p-4 rounded-2xl shadow-[0_6px_0_#6b21a8] font-fun text-xl flex items-center justify-center gap-3 border-2 border-purple-300">
+          <i data-lucide="calendar" class="w-6 h-6"></i> DESAFIO DIÁRIO
+        </button>
+      </div>
+    </section>
+
+    <!-- TELA SELEÇÃO DE JOGO / NÍVEIS -->
+    <section id="screen-game-select" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="bg-white p-2.5 rounded-xl border-2 border-slate-300 text-slate-700 font-bold flex items-center gap-2 hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i> Voltar
+        </button>
+        <h2 class="font-fun text-3xl text-purple-700 font-bold">Escolha um Nível</h2>
+        <div class="w-20"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Nível 1 -->
+        <div onclick="startQuiz('count')" class="cursor-pointer bg-white rounded-2xl p-5 border-4 border-amber-300 hover:border-amber-400 shadow-md transition-all transform hover:-translate-y-1">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-amber-100 flex items-center justify-center text-3xl">🔢</div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Nível 1</span>
+              <h3 class="font-fun text-xl text-slate-800">Contagem e Números</h3>
+              <p class="text-xs text-slate-500">Conte objetos e identifique números.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nível 2 -->
+        <div onclick="startQuiz('add-sub')" class="cursor-pointer bg-white rounded-2xl p-5 border-4 border-green-300 hover:border-green-400 shadow-md transition-all transform hover:-translate-y-1">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-green-100 flex items-center justify-center text-3xl">➕</div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold text-green-600 uppercase tracking-wider">Nível 2</span>
+              <h3 class="font-fun text-xl text-slate-800">Adição e Subtração</h3>
+              <p class="text-xs text-slate-500">Somas simples e continhas de tirar.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nível 3 -->
+        <div onclick="startQuiz('multi')" class="cursor-pointer bg-white rounded-2xl p-5 border-4 border-blue-300 hover:border-blue-400 shadow-md transition-all transform hover:-translate-y-1">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-blue-100 flex items-center justify-center text-3xl">✖️</div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Nível 3</span>
+              <h3 class="font-fun text-xl text-slate-800">Multiplicação</h3>
+              <p class="text-xs text-slate-500">Aprenda a tabuada de forma divertida!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nível 4 -->
+        <div onclick="startQuiz('div')" class="cursor-pointer bg-white rounded-2xl p-5 border-4 border-purple-300 hover:border-purple-400 shadow-md transition-all transform hover:-translate-y-1">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-purple-100 flex items-center justify-center text-3xl">➗</div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Nível 4</span>
+              <h3 class="font-fun text-xl text-slate-800">Divisão Divertida</h3>
+              <p class="text-xs text-slate-500">Reparta em partes iguais.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nível 5 -->
+        <div onclick="startQuiz('problems')" class="cursor-pointer bg-white rounded-2xl p-5 border-4 border-pink-300 hover:border-pink-400 shadow-md transition-all transform hover:-translate-y-1 md:col-span-2">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-pink-100 flex items-center justify-center text-3xl">🍎</div>
+            <div class="flex-grow">
+              <span class="text-xs font-bold text-pink-600 uppercase tracking-wider">Nível 5</span>
+              <h3 class="font-fun text-xl text-slate-800">Problemas do Cotidiano</h3>
+              <p class="text-xs text-slate-500">Historinhas divertidas com continhas!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA PERGUNTA / QUIZ -->
+    <section id="screen-quiz" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-4 bg-white p-3 rounded-2xl border-2 border-purple-200">
+        <button onclick="showScreen('game-select')" class="p-2 text-slate-500 hover:text-slate-800">
+          <i data-lucide="x-circle" class="w-6 h-6"></i>
+        </button>
+        <div class="w-full bg-slate-100 rounded-full h-4 border border-slate-300 overflow-hidden">
+          <div id="quiz-progress-bar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+        <span id="quiz-progress-text" class="font-fun text-sm text-purple-700 whitespace-nowrap">1 / 5</span>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border-4 border-purple-300 shadow-xl relative text-center space-y-6">
+        <button onclick="speakQuestion()" class="absolute top-4 right-4 bg-purple-100 hover:bg-purple-200 text-purple-700 p-2.5 rounded-full border border-purple-300 flex items-center gap-1.5 text-xs font-bold">
+          <i data-lucide="volume-2" class="w-5 h-5"></i>
+          <span>Ouvir</span>
+        </button>
+
+        <div id="quiz-visuals" class="min-h-[90px] flex items-center justify-center flex-wrap gap-3 p-3 bg-purple-50 rounded-2xl border border-purple-100 text-4xl">
+          🍎 🍎 🍎
+        </div>
+
+        <h2 id="quiz-question" class="font-fun text-2xl md:text-3xl text-slate-800 leading-snug">
+          Ana tem 3 maçãs e ganhou mais 2. Quantas maçãs ela tem?
+        </h2>
+
+        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+      </div>
+
+      <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-center font-fun text-xl flex items-center justify-center gap-3"></div>
+    </section>
+
+    <!-- TELA APRENDER / TUTORIAIS -->
+    <section id="screen-learn" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="bg-white p-2.5 rounded-xl border-2 border-slate-300 text-slate-700 font-bold flex items-center gap-2 hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i> Voltar
+        </button>
+        <h2 class="font-fun text-3xl text-blue-700 font-bold">Cantinho do Aprendizado</h2>
+        <div class="w-20"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border-4 border-blue-200 shadow-lg space-y-6">
+        <div class="flex border-b border-slate-200 gap-2 overflow-x-auto pb-2">
+          <button onclick="switchLearnTab('add')" id="tab-add" class="learn-tab px-4 py-2 rounded-xl font-bold bg-blue-500 text-white whitespace-nowrap">Adição (+)</button>
+          <button onclick="switchLearnTab('sub')" id="tab-sub" class="learn-tab px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Subtração (-)</button>
+          <button onclick="switchLearnTab('multi')" id="tab-multi" class="learn-tab px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Multiplicação (x)</button>
+          <button onclick="switchLearnTab('div')" id="tab-div" class="learn-tab px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Divisão (÷)</button>
+        </div>
+
+        <div id="learn-content" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TELA CONQUISTAS E MEDALHAS -->
+    <section id="screen-achievements" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="bg-white p-2.5 rounded-xl border-2 border-slate-300 text-slate-700 font-bold flex items-center gap-2 hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i> Voltar
+        </button>
+        <h2 class="font-fun text-3xl text-yellow-600 font-bold">Minhas Conquistas</h2>
+        <div class="w-20"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="achievements-list"></div>
+    </section>
+
+    <!-- TELA PAINEL DOS PAIS / PROFESSORES -->
+    <section id="screen-parents" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="bg-white p-2.5 rounded-xl border-2 border-slate-300 text-slate-700 font-bold flex items-center gap-2 hover:bg-slate-50">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i> Voltar
+        </button>
+        <h2 class="font-fun text-3xl text-slate-800 font-bold">Relatório dos Pais & Professores</h2>
+        <div class="w-20"></div>
+      </div>
+
+      <div id="parent-gate" class="bg-white rounded-3xl p-8 border-4 border-slate-300 text-center space-y-4 max-w-md mx-auto shadow-xl">
+        <i data-lucide="lock" class="w-12 h-12 text-slate-400 mx-auto"></i>
+        <h3 class="font-fun text-2xl text-slate-800">Área Restrita</h3>
+        <p class="text-sm text-slate-600">Resolva a conta abaixo para acessar os dados de desempenho:</p>
+        <div class="text-2xl font-bold bg-slate-100 p-3 rounded-xl inline-block" id="parent-gate-question">7 x 8 = ?</div>
+        <input type="number" id="parent-gate-input" placeholder="Resultado" class="w-full text-center text-xl p-3 border-2 border-slate-300 rounded-xl">
+        <button onclick="verifyParentGate()" class="w-full bg-slate-800 text-white font-bold p-3 rounded-xl hover:bg-slate-900">Entrar no Painel</button>
+      </div>
+
+      <div id="parent-dashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 text-center">
+            <span class="text-slate-500 text-xs uppercase font-bold">Total de Exercícios</span>
+            <p id="stat-total-questions" class="text-4xl font-black text-purple-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 text-center">
+            <span class="text-slate-500 text-xs uppercase font-bold">Taxa de Acerto</span>
+            <p id="stat-accuracy" class="text-4xl font-black text-green-600 mt-1">0%</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border-2 border-slate-200 text-center">
+            <span class="text-slate-500 text-xs uppercase font-bold">Tempo de Uso Estimado</span>
+            <p id="stat-time" class="text-4xl font-black text-blue-600 mt-1">12 min</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border-2 border-slate-200 space-y-4">
+          <h3 class="font-fun text-xl text-slate-800">Controle do Tempo de Uso</h3>
+          <div class="flex items-center gap-4">
+            <input type="range" min="15" max="60" value="30" class="w-full" id="time-limit-slider" oninput="updateTimeLimitLabel(this.value)">
+            <span id="time-limit-label" class="font-bold text-slate-700 whitespace-nowrap">30 minutos/dia</span>
+          </div>
+          <p class="text-xs text-slate-500">Ajuda a garantir uma rotina equilibrada para a criança.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Seleção de Avatar -->
+  <div id="avatar-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 text-center border-4 border-yellow-400">
+      <h3 class="font-fun text-2xl text-purple-700 font-bold">Escolha seu Avatar</h3>
+      <div class="grid grid-cols-3 gap-3" id="avatar-options">
+        <button onclick="selectAvatar('🐱')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🐱</button>
+        <button onclick="selectAvatar('🐶')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🐶</button>
+        <button onclick="selectAvatar('🦊')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🦊</button>
+        <button onclick="selectAvatar('🦁')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🦁</button>
+        <button onclick="selectAvatar('🐼')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🐼</button>
+        <button onclick="selectAvatar('🦄')" class="text-4xl p-3 bg-yellow-50 hover:bg-yellow-100 rounded-2xl border-2 border-yellow-300">🦄</button>
+      </div>
+      <button onclick="closeAvatarModal()" class="w-full bg-purple-600 text-white font-bold p-3 rounded-xl hover:bg-purple-700">Concluído</button>
+    </div>
+  </div>
+
+  <!-- Footer Rodapé -->
+  <footer class="bg-white/60 border-t border-purple-100 py-3 text-center text-xs text-slate-500">
+    MathKids &copy; 2026 - Aprender matemática nunca foi tão divertido! 🚀
+  </footer>
+
+  <!-- LÓGICA JAVASCRIPT DO APP -->
+  <script>
+    lucide.createIcons();
+
+    let state = {
+      user: {
+        name: 'Jogador',
+        avatar: '🐱',
+        coins: 20,
+        stars: 5,
+        totalQuestions: 0,
+        correctQuestions: 0
+      },
+      quiz: {
+        category: '',
+        questions: [],
+        currentIndex: 0,
+        score: 0
+      }
+    };
+
+    const questionBank = {
+      'count': [
+        { q: 'Quantas estrelas você vê abaixo?', visuals: '⭐ ⭐ ⭐ ⭐', options: ['3', '4', '5', '2'], answer: 1 },
+        { q: 'Conte os ursinhos:', visuals: '🧸 🧸 🧸 🧸 🧸', options: ['4', '6', '5', '3'], answer: 2 },
+        { q: 'Quantas maçãs temos no total?', visuals: '🍎 🍎', options: ['1', '2', '3', '4'], answer: 1 }
+      ],
+      'add-sub': [
+        { q: 'Ana tem 3 maçãs e ganhou mais 2. Quantas maçãs ela tem?', visuals: '🍎🍎🍎 + 🍎🍎', options: ['4', '5', '6', '3'], answer: 1 },
+        { q: 'Lucas tinha 5 balões e 2 voaram. Quantos sobraram?', visuals: '🎈🎈🎈🎈🎈 - 🎈🎈', options: ['2', '3'
